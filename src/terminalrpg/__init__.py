@@ -71,8 +71,11 @@ def end_game_if_end(game_data: GameData, save_data: SaveData) -> bool:
     if isinstance(game_data["answer"], dict):
         return False
 
-    if "Awarded Title" in game_data["answer"]:
-        award_title(game_data["answer"].rsplit(":", 1)[1], save_data)
+    for line in reversed(game_data["answer"].splitlines()):
+        _, marker, title = line.partition("Awarded Title:")
+        if marker and title.strip():
+            award_title(title, save_data)
+            break
     return True
 
 def is_not_unlocked_route(option: str, save_data: SaveData) -> bool:
